@@ -67,6 +67,7 @@ function calculateCapacitance() {
     updateVisualization(distanceMM, areaCM2, epsilonR);
     drawDistanceChart(areaCM2, epsilonR, distanceMM);
     drawAreaChart(distanceMM, epsilonR, areaCM2);
+    drawMaterialChart(areaCM2, distanceMM, epsilonR);
 }
 
 // Update capacitor visualization
@@ -335,5 +336,131 @@ function drawAreaChart(distanceMM, epsilonR, currentArea) {
     ctx.fillText(`${currentC.toFixed(2)} pF`, pointX + 10, pointY - 10);
 }
 
-// Initialize simulation
+
+
+function drawMaterialChart(areaCM2, distanceMM, selectedMaterial) {
+    const canvas = document.getElementById("materialChart");
+    const ctx = canvas.getContext("2d");
+
+    const materials = [
+        { name: "Próżnia", epsilon: 1 },
+        { name: "Powietrze", epsilon: 1.0006 },
+        { name: "Teflon", epsilon: 2.1 },
+        { name: "Papier", epsilon: 3.5 },
+        { name: "Szkło", epsilon: 5 },
+        { name: "Mika", epsilon: 6 }
+    ];
+
+    const epsilon0 = 8.854e-12;
+    const area = areaCM2 / 10000;
+    const distance = distanceMM / 1000;
+
+    // Obliczanie pojemności dla każdego materiału
+    materials.forEach(material => {
+        material.capacitance =
+            (epsilon0 * material.epsilon * area / distance) * 1e12;
+    });
+
+    const width = canvas.width;
+    const height = canvas.height;
+
+    ctx.clearRect(0, 0, width, height);
+
+    const marginLeft = 65;
+    const marginRight = 25;
+    const marginTop = 35;
+    const marginBottom = 65;
+
+    const chartWidth = width - marginLeft - marginRight;
+    const chartHeight = height - marginTop - marginBottom;
+
+    const maxC = Math.max(...materials.map(m => m.capacitance)) * 1.2;
+
+    // Osie wykresu
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(marginLeft, marginTop);
+    ctx.lineTo(marginLeft, height - marginBottom);
+    ctx.lineTo(width - marginRight, height - marginBottom);
+    ctx.stroke();
+
+    // Opis osi
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "13px Arial";
+    ctx.fillText("C [pF]", 10, 20);
+
+    // Linie pomocnicze
+    for (let i = 0; i <= 4; i++) {
+        const value = maxC * i / 4;
+        const y = height - marginBottom - (value / maxC) * chartHeight;
+
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+        ctx.lineWidth = 1;
+
+        ctx.beginPath();
+        ctx.moveTo(marginLeft, y);
+        ctx.lineTo(width - marginRight, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#b8c5d9";
+        ctx.fillText(value.toFixed(1), 15, y + 4);
+    }
+
+    const slotWidth = chartWidth / materials.length;
+    const barWidth = slotWidth * 0.55;
+
+    materials.forEach((material, index) => {
+        const barHeight = (material.capacitance / maxC) * chartHeight;
+
+        const x = marginLeft + index * slotWidth + (slotWidth - barWidth) / 2;
+        const y = height - marginBottom - barHeight;
+
+        const isSelected = material.epsilon === selectedMaterial;
+
+        // Kolor aktualnie wybranego materiału
+        ctx.fillStyle = isSelected ? "#facc15" : "#38bdf8";
+
+        ctx.fillRect(x, y, barWidth, barHeight);
+
+        // Wartość nad słupkiem
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "12px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(
+            material.capacitance.toFixed(2),
+            x + barWidth / 2,
+            y - 8
+        );
+
+        // Nazwa materiału
+        ctx.fillStyle = isSelected ? "#facc15" : "#cbd5e1";
+        ctx.font = "11px Arial";
+        ctx.fillText(
+            material.name,
+            x + barWidth / 2,
+            height - marginBottom + 20
+        );
+    });
+
+    ctx.textAlign = "left";
+
+    // Zestawienie wartości pod wykresem
+    const comparison = document.getElementById("materialComparison");
+
+    comparison.innerHTML = materials.map(material => {
+        const isSelected = material.epsilon === selectedMaterial;
+
+        return `
+            <div class="material-result ${isSelected ? "selected-material" : ""}">
+                <span>${material.name} (εr = ${material.epsilon})</span>
+                <strong>${material.capacitance.toFixed(2)} pF</strong>
+            </div>
+        `;
+    }).join("");
+}
+
+
+
 calculateCapacitance();
