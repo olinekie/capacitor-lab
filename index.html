@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interaktywna symulacja kondensatora płaskiego">
+    <title>Capacitor Lab | Interaktywny kondensator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="#" class="logo">CAPACITOR-<span>LAB</span></a>
+        <div class="status">
+            <span class="status-dot"></span>
+            NA ŻYWO
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="intro">
+            <p class="eyebrow">INTERAKTYWNA SYMULACJA</p>
+            <h1>Poznaj <span>pojemność</span> kondensatora.</h1>
+            <p class="subtitle">
+                Sprawdź, jak odległość, powierzchnia okładek i rodzaj dielektryka
+                wpływają na pojemność kondensatora płaskiego.
+            </p>
+        </section>
+
+        <section class="workspace">
+
+            <div class="simulation-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">01 / WIZUALIZACJA</p>
+                        <h2>Kondensator płaski</h2>
+                    </div>
+                    <span class="view-label">WIDOK 2D</span>
+                </div>
+
+                <div class="simulation" id="simulation">
+                    <div class="plate plate-top"></div>
+
+                    <div class="field-lines" id="fieldLines">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="dielectric" id="dielectric"></div>
+
+                    <div class="plate plate-bottom"></div>
+                    <span class="charge charge-plus">+</span>
+                    <span class="charge charge-minus">−</span>
+                    <span class="distance-label" id="distanceLabel">2.0 mm</span>
+                </div>
+
+                <div class="legend">
+                    <span><i class="legend-positive"></i> Okładka dodatnia</span>
+                    <span><i class="legend-negative"></i> Okładka ujemna</span>
+                    <span><i class="legend-field"></i> Pole elektryczne</span>
+                </div>
+
+                <div class="result">
+                    <div>
+                        <p class="eyebrow">OBLICZONA POJEMNOŚĆ</p>
+                        <div class="capacitance-value">
+                            <span id="capacitance">44.27</span>
+                            <span class="unit">pF</span>
+                        </div>
+                    </div>
+                    <div class="result-icon">C</div>
+                </div>
+            </div>
+
+            <div class="controls-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">02 / EKSPERYMENT</p>
+                        <h2>Zmień parametry</h2>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-heading">
+                        <label for="distance">Odległość między okładkami (d)</label>
+                        <output id="distanceOutput">2.0 mm</output>
+                    </div>
+                    <input type="range" id="distance"
+                        min="0.5" max="10" step="0.1" value="2">
+                    <div class="range-labels">
+                        <span>0.5 mm</span>
+                        <span>10 mm</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-heading">
+                        <label for="area">Powierzchnia okładki (A)</label>
+                        <output id="areaOutput">100 cm²</output>
+                    </div>
+                    <input type="range" id="area"
+                        min="10" max="200" step="1" value="100">
+                    <div class="range-labels">
+                        <span>10 cm²</span>
+                        <span>200 cm²</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-heading">
+                        <label for="material">Materiał dielektryczny</label>
+                    </div>
+                    <select id="material">
+                        <option value="1">Próżnia (1.0)</option>
+                        <option value="1.0006">Powietrze (1.0006)</option>
+                        <option value="2.1">Teflon (2.1)</option>
+                        <option value="3.5">Papier (3.5)</option>
+                        <option value="5">Szkło (5.0)</option>
+                        <option value="6">Mika (6.0)</option>
+                    </select>
+                </div>
+
+                <div class="material-info">
+                    <p class="eyebrow">WZGLĘDNA PRZENIKALNOŚĆ ELEKTRYCZNA</p>
+                    <span id="epsilonValue">εr = 1.0</span>
+                </div>
+
+                <button id="resetButton" class="reset-button">
+                    ↺ Przywróć domyślne ustawienia
+                </button>
+            </div>
+        </section>
+
+        <section class="chart-section">
+    <h2>Wykres pojemności od odległości</h2>
+    <p>
+        Zobacz, jak zmienia się pojemność kondensatora
+        wraz ze zmianą odległości między okładkami.
+    </p>
+
+    <canvas id="distanceChart" width="600" height="300"></canvas>
+</section>
+
+<section class="chart-section">
+    <h2>Wykres pojemności od powierzchni</h2>
+    <p>
+        Zobacz, jak zmienia się pojemność kondensatora
+        wraz ze zmianą powierzchni jego okładek.
+    </p>
+
+    <canvas id="areaChart" width="600" height="300"></canvas>
+</section>
+
+        <section class="formula-panel">
+            <p class="eyebrow">03 / MODEL FIZYCZNY</p>
+            <h2>Wzór na pojemność kondensatora</h2>
+            <div class="formula">
+                C = ε₀ · εᵣ · A / d
+            </div>
+            <p>
+                ε₀ = 8.854 × 10⁻¹² F/m
+            </p>
+            <p class="formula-description">
+                Pojemność kondensatora rośnie wraz ze wzrostem powierzchni okładek i przenikalności elektrycznej dielektryka. Maleje natomiast wraz ze wzrostem odległości między okładkami.
+            </p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>CAPACITOR-LAB</p>
+        <p>Oliwia Wiącek 343167</p>
+        <p>Wiktor Górecki 337330</p>
+        <p>Projekt na przedmiot Fizyka Ogólna (FOGT), Telekomunikacja, Politechnika Warszawska</p>
+        
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
