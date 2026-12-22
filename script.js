@@ -1,19 +1,18 @@
 
 // ==========================================
-// CAPACITOR LAB - PHYSICAL MODEL
+// CAPACITOR-LAB
 // ==========================================
 
-// Permittivity of vacuum [F/m]
 const EPSILON_0 = 8.854e-12;
 
-// Default experiment parameters
+
 const DEFAULTS = {
     distance: 2,
     area: 100,
     material: "1"
 };
 
-// HTML elements
+
 const distanceInput = document.getElementById("distance");
 const areaInput = document.getElementById("area");
 const materialInput = document.getElementById("material");
@@ -28,10 +27,10 @@ const distanceLabel = document.getElementById("distanceLabel");
 const simulation = document.getElementById("simulation");
 const resetButton = document.getElementById("resetButton");
 
-// Calculate capacitance
+
 function calculateCapacitance() {
 
-    // Read values from controls
+
     const distanceMM = Number(distanceInput.value);
     const areaCM2 = Number(areaInput.value);
     const epsilonR = Number(materialInput.value);
@@ -40,14 +39,14 @@ function calculateCapacitance() {
     const distanceM = distanceMM / 1000;
     const areaM2 = areaCM2 / 10000;
 
-    // Parallel plate capacitor formula
+ 
     const capacitanceF =
         (EPSILON_0 * epsilonR * areaM2) / distanceM;
 
-    // Convert Farads to picofarads
+
     const capacitancePF = capacitanceF * 1e12;
 
-    // Update displayed values
+   
     capacitanceDisplay.textContent =
         capacitancePF.toFixed(2);
 
@@ -63,22 +62,20 @@ function calculateCapacitance() {
     distanceLabel.textContent =
         distanceMM.toFixed(1) + " mm";
 
-    // Update visual representation
+
     updateVisualization(distanceMM, areaCM2, epsilonR);
     drawDistanceChart(areaCM2, epsilonR, distanceMM);
     drawAreaChart(distanceMM, epsilonR, areaCM2);
     drawMaterialChart(areaCM2, distanceMM, epsilonR);
 }
 
-// Update capacitor visualization
 
-// Update capacitor visualization
 function updateVisualization(distance, area, epsilonR) {
 
-    // Map physical distance to visual spacing
+  
     const visualGap = 12 + distance * 5;
 
-    // Map plate area to visual width
+
     const visualWidth = Math.min(
         320,
         Math.max(140, 120 + area * 0.9)
@@ -94,7 +91,7 @@ function updateVisualization(distance, area, epsilonR) {
         visualWidth + "px"
     );
 
-    // Define dielectric appearance
+
     const materials = {
         "1": {
             color: "transparent",
@@ -128,7 +125,7 @@ function updateVisualization(distance, area, epsilonR) {
         }
     };
 
-    // Get selected material appearance
+  
     const appearance = materials[epsilonR] || materials["1"];
 
     const dielectric = document.getElementById("dielectric");
@@ -150,7 +147,7 @@ function updateVisualization(distance, area, epsilonR) {
 }
 
 
-// Reset experiment
+
 function resetExperiment() {
 
     distanceInput.value = DEFAULTS.distance;
@@ -160,7 +157,7 @@ function resetExperiment() {
     calculateCapacitance();
 }
 
-// Listen for user interactions
+
 distanceInput.addEventListener(
     "input",
     calculateCapacitance
